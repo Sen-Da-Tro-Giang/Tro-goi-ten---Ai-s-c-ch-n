@@ -1,0 +1,197 @@
+
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <title>Trò Gọi Tên</title>
+  <style>
+    html, body {
+      margin: 0;
+      padding: 0;
+      overflow: hidden;
+      width: 100%;
+      height: 100%;
+      background: url('H1.jpg') no-repeat center center fixed;
+      background-size: cover;
+      font-family: sans-serif;
+    }
+
+    #controls {
+      position: absolute;
+      top: 20px;
+      left: 20px;
+      z-index: 10;
+    }
+
+    #controls button, #controls input {
+      padding: 10px 20px;
+      font-size: 18px;
+      margin-right: 10px;
+      border: 2px solid #333;
+      background-color: #fff;
+      cursor: pointer;
+      border-radius: 8px;
+    }
+
+    #start-controls {
+      position: absolute;
+      top: 20px;
+      right: 20px;
+      z-index: 10;
+    }
+
+    #start-controls button {
+      padding: 10px 20px;
+      font-size: 18px;
+      margin-left: 10px;
+      border: 2px solid #333;
+      background-color: #fff;
+      cursor: pointer;
+      border-radius: 8px;
+    }
+#controls button:hover,
+#start-controls button:hover {
+  background-color: gold;
+  border-color: #c69300; /* viền vàng đậm hơn chút */
+  transform: scale(1.2);
+  transition: all 0.2s ease;
+}
+
+
+    .image-container {
+      position: absolute;
+      width: 100px;
+      height: 100px;
+      transition: transform 0.5s;
+      animation: flip 3s infinite linear;
+    }
+
+    .image-container img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border: 2px solid white;
+      border-radius: 12px;
+    }
+
+    @keyframes flip {
+      0% { transform: rotateY(0deg); }
+      50% { transform: rotateY(180deg); }
+      100% { transform: rotateY(360deg); }
+    }
+
+   .highlighted {
+  z-index: 20;
+  transform: scale(4) !important;
+  animation: none !important;
+  border: none;
+  box-shadow: none;
+}
+
+  </style>
+</head>
+<body>
+
+  <div id="controls">
+    <button onclick="changeBackground()">Thay nền</button>
+    <input type="file" id="imageUpload" multiple accept="image/*" onchange="loadImages(event)">
+  </div>
+
+  <div id="start-controls">
+    <button onclick="startShuffle()">Bắt đầu</button>
+    <button onclick="stopShuffle()">Dừng</button>
+  </div>
+
+  <!-- Âm thanh -->
+  <audio id="audio-start" src="Chiec non ky dieu.mp3"></audio>
+  <audio id="audio-stop" src="Tieng vo tay.mp3"></audio>
+  <audio id="audio-music" src="nhac.mp3" loop></audio>
+  <audio id="audio-yeah" src="yeah.mp3"></audio>
+
+  <script>
+    let images = [];
+    let interval;
+    let selectedImage = null;
+
+    function changeBackground() {
+      const input = document.createElement('input');
+      input.type = 'file';
+      input.accept = 'image/*';
+      input.onchange = (e) => {
+        const file = e.target.files[0];
+        if (file) {
+          const url = URL.createObjectURL(file);
+          document.body.style.backgroundImage = `url(${url})`;
+          document.body.style.backgroundSize = 'cover';
+          document.body.style.backgroundRepeat = 'no-repeat';
+          document.body.style.backgroundPosition = 'center center';
+        }
+      };
+      input.click();
+    }
+
+    function loadImages(event) {
+      const files = event.target.files;
+      for (let file of files) {
+        const reader = new FileReader();
+        reader.onload = function(e) {
+          const container = document.createElement('div');
+          container.className = 'image-container';
+          const img = document.createElement('img');
+          img.src = e.target.result;
+          container.appendChild(img);
+          document.body.appendChild(container);
+          randomPosition(container);
+          images.push(container);
+        };
+        reader.readAsDataURL(file);
+      }
+    }
+
+    function randomPosition(el) {
+      const x = Math.random() * (window.innerWidth - 100);
+      const y = Math.random() * (window.innerHeight - 100);
+      el.style.left = `${x}px`;
+      el.style.top = `${y}px`;
+    }
+
+    function startShuffle() {
+      if (selectedImage) {
+        selectedImage.remove();
+        images = images.filter(img => img !== selectedImage);
+        selectedImage = null;
+      }
+
+      document.getElementById('audio-start').play();
+      document.getElementById('audio-music').play();
+
+      interval = setInterval(() => {
+        images.forEach(img => {
+          randomPosition(img);
+        });
+      }, 100);
+    }
+
+    function stopShuffle() {
+      clearInterval(interval);
+
+      document.getElementById('audio-music').pause();
+      document.getElementById('audio-music').currentTime = 0;
+
+      if (images.length === 0) return;
+
+      const randIndex = Math.floor(Math.random() * images.length);
+      selectedImage = images[randIndex];
+      selectedImage.classList.add('highlighted');
+
+selectedImage.style.left = '50%';
+selectedImage.style.top = '50%';
+selectedImage.style.transform = 'translate(-50%, -50%) scale(4)';
+
+
+      document.getElementById('audio-stop').play();
+      document.getElementById('audio-yeah').play();
+    }
+  </script>
+</body>
+</html>
